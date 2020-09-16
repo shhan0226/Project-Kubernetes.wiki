@@ -9,7 +9,9 @@
 - [How to install Kubernetes on Ubuntu 18.04 Bionic Beaver Linux](https://linuxconfig.org/how-to-install-kubernetes-on-ubuntu-18-04-bionic-beaver-linux)
 
 <br>
+
 ***
+
 <br>
 
 ## Set up Base
