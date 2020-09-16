@@ -9,4 +9,4 @@
 <br>
 
 # Table of Contents
-- [[2020] Kubeadm 설치]()
+- [[2020] Kubeadm 설치](https://github.com/shhan0226/Project-Kubernetes/wiki/%5B2020%5D-Kubeadm-%EC%84%A4%EC%B9%98)
