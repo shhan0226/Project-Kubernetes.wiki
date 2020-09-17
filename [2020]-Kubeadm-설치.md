@@ -14,7 +14,7 @@
 
 <br>
 
-## Set up Base
+## 기본 설정
 ```bash
 apt update & apt dist-upgrade
 apt-get install curl
@@ -23,7 +23,7 @@ apt-get update && apt-get install -y apt-transport-https ca-certificate
 
 <br>
 
-## Set up Docker
+## Docker 설치
 
 ### Step 1: Install Docker
 ```bash
@@ -45,7 +45,7 @@ docker --version
 
 <br>
 
-## Install Kubernetes
+## Kubernetes 설치
 ### Step 3: Add Kubernetes Signing Key
 ```bash
 curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add
@@ -66,7 +66,7 @@ kubeadm version
 
 <br>
 
-## Kubernetes Deployment
+## Kubernetes 설정
 ### Step 6: Start by disabling the swap memory on each server
 ```bash
 swapoff -a
