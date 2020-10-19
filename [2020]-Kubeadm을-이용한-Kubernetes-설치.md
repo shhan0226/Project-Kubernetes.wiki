@@ -14,38 +14,64 @@
 
 <br>
 
-## 기본 설정
+## Docker 설치
+- https://docs.docker.com/engine/install/ubuntu/
+
+### 기본 설치
+- https://docs.docker.com/engine/install/ubuntu/
+
 ```bash
-apt update & apt dist-upgrade
-apt-get install curl
-apt-get update && apt-get install -y apt-transport-https ca-certificate
+sudo apt-get remove docker docker-engine docker.io containerd runc
+sudo apt-get update
+
+sudo apt-get install \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg-agent \
+    software-properties-common
+
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo apt-key fingerprint 0EBFCD88
 ```
 
-<br>
-
-## Docker 설치
 
 ### Step 1: Install Docker
 ```bash
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
+# AMD버전
+sudo add-apt-repository \
+   "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+   $(lsb_release -cs) \
+   stable"
 
-add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/
-$(lsb_release -cs) \
-able"
+# ARM버전
+sudo add-apt-repository \
+   "deb [arch=arm64] https://download.docker.com/linux/ubuntu \
+   $(lsb_release -cs) \
+   stable"
+
+cat /etc/apt/sources.list | grep docker
 ```
 
 ### Step 2: Start and Enable Docker
 ```bash
-sudo systemctl enable docker
-sudo systemctl status docker
-sudo systemctl start docker
+apt-cache policy docker-ce
 
+systemctl enable docker
+systemctl start docker
 docker --version
+
+systemctl status docker
+
+sudo docker run hello-world
 ```
 
 <br>
 
 ## Kubernetes 설치
+- https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/
+
+
 ### Step 3: Add Kubernetes Signing Key
 ```bash
 curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add
@@ -53,15 +79,28 @@ curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add
 
 ### Step 4: Add Software Repositories
 ```bash
-sudo apt-add-repository "deb http://apt.kubernetes.io/ kubernetes-xenial main"
+cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-ip6tables = 1
+net.bridge.bridge-nf-call-iptables = 1
+EOF
+
+sudo sysctl --system
+
+sudo apt-get update && sudo apt-get install -y apt-transport-https curl
+
+curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
+
+cat <<EOF | sudo tee /etc/apt/sources.list.d/kubernetes.list
+deb https://apt.kubernetes.io/ kubernetes-xenial main
+EOF
+
 ```
 
 ### Step 5: Kubernetes Installation Tools
 ```bash
-sudo apt-get install kubeadm kubelet kubectl
-sudo apt-mark hold kubeadm kubelet kubectl
-
-kubeadm version
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
 ```
 
 <br>
@@ -69,6 +108,10 @@ kubeadm version
 ## Kubernetes 설정
 ### Step 6: Start by disabling the swap memory on each server
 ```bash
+systemctl enable kubelet
+systemctl daemon-reload
+systemctl restart kubelet
+
 swapoff -a
 
 vi /etc/fstab
@@ -86,7 +129,9 @@ sudo hostnamectl set-hostname worker1
 
 ### Step 8: Initialize Kubernetes on Master Node
 ```bash
+# --apiserver-advertise-address = 노드의 IP
 kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=10.0.10.21
+
 
 mkdir -p $HOME/.kube
 sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
@@ -98,12 +143,14 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 # You should now deploy a pod network to the cluster.
 # Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
 #  https://kubernetes.io/docs/concepts/cluster-administration/addons/
+
 sudo kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
 ```
 
 ### Step 10: Join Worker Node to Cluster
 ```bash
 # Then you can join any number of worker nodes by running the following on each as root:
+
 kubeadm join 10.0.10.21:6443 --token 0r4hhi.tsdtgzvcy0wtjbvv \
     --discovery-token-ca-cert-hash sha256:2385ad1bc116e6c232c016e42e4fba23100b9c3102d23403ffaf175070c64445
 ```
