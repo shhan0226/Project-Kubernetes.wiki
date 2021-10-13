@@ -1,5 +1,6 @@
 ## 개요
 본 프로젝트는 kubeadm을 통해 두개의 가상머신에 Kubernetes를 설치하는 것을 목적으로 한다.
+- 보다 자세한 내용은 [**여기**](https://github.com/CCCR-Edge-ARM/Infra-ARM-Kubernetes/wiki)를 참조
 
 #### 설치 방법은 다음의 사이트를 참고하였다.
 - [Kubernetes 공식 사이트](https://kubernetes.io/docs/home/)
@@ -10,7 +11,10 @@
 
 <br>
 
+
+
 ***
+
 
 <br>
 
